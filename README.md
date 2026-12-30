@@ -61,6 +61,16 @@ Wrote charges.json: 4 charges
 
 Name the output `.xml` to get SAP's XML form instead. The JSON is for other systems to import.
 
+## Bills from earlier months
+
+A carrier may bill the same charge again next month. Name the files you sent before, and any charge already in them is refused:
+
+```console
+$ idocsheet to-idoc january.xlsx january.idoc --billed november.json --billed december.idoc
+```
+
+An earlier file can be a sheet, a flat or XML IDoc, or the JSON from `to-json`. Give the files you actually sent, because every charge in them counts as billed. If one can't be read, or has a charge with no carrier or reference, nothing is written.
+
 ## Try it
 
 You need Node 24 or later.
@@ -79,7 +89,7 @@ npm run idocsheet -- --help
 - **Money is never a floating-point number.** Amounts are exact decimals from the cell to the file. Quantity times rate must equal the amount billed, to the cent.
 - **Nothing is cut to fit.** A value longer than its field is refused, because an IDoc has no way to show that it lost its last digits.
 - **IDs that Excel has damaged are refused, not repaired.** If `0070012` was typed into a number cell, the zeros are gone and nobody can say how many there were.
-- **Repeated bills are caught** by the carrier's own reference. The same charge under a second reference gets a warning, since it can be genuine.
+- **Repeated bills are caught** by the carrier's own reference, within a file and in the earlier files you name with `--billed`. Without that option, earlier files are not checked. The same charge under a second reference gets a warning, since it can be genuine.
 - **SAP's habits are understood:** the minus sign at the end (`75.00-`), zero padding, `00000000` for no date, versioned segment names (`E2EDP05001` for `E1EDP05`), and senders who leave the parent number out.
 - **Broken files get a line number.** So do records whose parent is missing or of the wrong kind, and data past the end of the layout.
 

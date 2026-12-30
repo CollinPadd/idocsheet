@@ -140,11 +140,40 @@ export interface Checked {
 export interface CheckOptions {
   /** Used only to notice dates in the future. `YYYY-MM-DD`. */
   readonly today?: string;
+  /** Charges from earlier files, by `billKey`, each with where it was billed. */
+  readonly billed?: ReadonlyMap<string, string>;
+}
+
+const carrierName = (text: string): string => text.trim().toUpperCase().replace(/\s+/g, " ");
+
+/** Two charges with the same key are the same bill: one carrier never uses a reference twice. */
+export function billKey(carrier: string, reference: string): string {
+  return JSON.stringify([carrierName(carrier), reference.trim().toUpperCase()]);
+}
+
+/**
+ * Lists what an earlier file billed. Only the carrier and reference matter, because sites and
+ * codes may have changed since. A row without both is refused: skipping it could let a repeat through.
+ */
+export function billedIn(rows: readonly RawCharge[], file: string, unit: string): Map<string, string> {
+  if (rows.length === 0) throw new InputError(`${file}: there are no charges in this file`);
+  const billed = new Map<string, string>();
+  for (const { line, values, problems = [] } of rows) {
+    const place = `${file}, ${unit} ${line}`;
+    for (const field of ["carrier", "reference"] as const) {
+      if ((values[field] ?? "").trim() === "" || problems.some((problem) => problem.field === field)) {
+        throw new InputError(`${place}: no usable ${TITLES[field].toLowerCase()}, so later bills cannot be compared with it`);
+      }
+    }
+    const key = billKey(values.carrier ?? "", values.reference ?? "");
+    if (!billed.has(key)) billed.set(key, place);
+  }
+  return billed;
 }
 
 /** Applies every rule to every row. `charges` holds only the rows without errors. */
 export function checkCharges(rows: readonly RawCharge[], book: ChargeBook, layout: Layout, options: CheckOptions = {}): Checked {
-  const { today = new Date().toISOString().slice(0, 10) } = options;
+  const { today = new Date().toISOString().slice(0, 10), billed } = options;
   const problems: Problem[] = [];
   const good: { line: number; charge: Charge }[] = [];
   const references = new Map<string, number[]>();
@@ -181,7 +210,7 @@ export function checkCharges(rows: readonly RawCharge[], book: ChargeBook, layou
     const site = book.sites.find((known) => known === siteText.toUpperCase());
     if (siteText !== "" && !site) fail("site", `Site ${quote(siteText)} is not in the site list`);
     const bol = required("bol", ", so the charge cannot be matched to a shipment");
-    const carrier = required("carrier").toUpperCase().replace(/\s+/g, " ");
+    const carrier = carrierName(required("carrier"));
     const reference = required("reference", "; ask the carrier for it, because it is how a repeated bill is caught");
     const codeAsWritten = required("code");
     const code = codeAsWritten === "" ? undefined : book.resolve(carrier, codeAsWritten);
@@ -209,7 +238,9 @@ export function checkCharges(rows: readonly RawCharge[], book: ChargeBook, layou
     const note = text("note") === "" ? "" : required("note");
 
     if (carrier !== "" && reference !== "") {
-      const key = JSON.stringify([carrier, reference.toUpperCase()]);
+      const key = billKey(carrier, reference);
+      const earlier = billed?.get(key);
+      if (earlier !== undefined) fail("reference", `Carrier reference ${quote(reference)} was already billed in ${earlier}`);
       const lines = references.get(key);
       if (lines) lines.push(line);
       else references.set(key, [line]);
@@ -263,4 +294,21 @@ export const JSON_FORMAT = "idocsheet.charges/1";
 /** The neutral form other systems import. Every value is text, so no reader can round it. */
 export function toJson(charges: readonly Charge[], source: string): string {
   return `${JSON.stringify({ format: JSON_FORMAT, source, charges }, null, 2)}\n`;
+}
+
+const rawJson = object({
+  format: oneOf(JSON_FORMAT),
+  source: string(),
+  charges: array(object({
+    site: string(), bol: string(), carrier: string(), reference: string(), code: string(), codeAsWritten: string(),
+    quantity: string(), unitRate: string(), amount: string(), currency: string(), incurredOn: string(), note: string(),
+  })),
+});
+
+/** Reads what `toJson` wrote. Lines count charges, from 1. */
+export function fromJson(text: string, file = "charges.json"): RawCharge[] {
+  return parseJson(rawJson, text, { file }).charges.map(({ code: _, codeAsWritten, ...values }, index) => ({
+    line: index + 1,
+    values: { ...values, code: codeAsWritten },
+  }));
 }

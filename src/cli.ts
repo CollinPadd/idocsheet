@@ -3,7 +3,7 @@ import { existsSync, realpathSync, readFileSync, statSync, writeFileSync } from 
 import { basename, extname } from "node:path";
 import { parseArgs } from "node:util";
 import { ParseError } from "caretparse";
-import { type Charge, type ChargeBook, checkCharges, type Checked, hasErrors, loadChargeBook, toJson } from "./charges.ts";
+import { billedIn, type Charge, type ChargeBook, checkCharges, fromJson, hasErrors, loadChargeBook, type RawCharge, toJson } from "./charges.ts";
 import { fromIdocs, loadPartners, toIdocs } from "./convert.ts";
 import { decode, readFlat, writeFlat } from "./flat.ts";
 import { builtInLayout, type Layout, loadLayout } from "./layout.ts";
@@ -28,6 +28,8 @@ Options
   --layout <file>     layout for find, show and layout; "orders05-part" is built in
   --book <file>       sites, charge codes and carrier words (default data/charge-book.json)
   --partners <file>   sender and receiver for the control record (default data/partners.json)
+  --billed <file>     refuse charges already in this earlier sheet, IDoc or to-json file;
+                      repeat it for more files
   --first <number>    first IDoc number to use (default 1)
   --encoding <name>   how a flat IDoc is encoded (default utf-8)
   --out <file>        where check writes its copy
@@ -63,12 +65,32 @@ function save(path: string, data: string | Uint8Array, input: string | undefined
 
 const isWorkbook = (path: string): boolean => /^\.(xlsx|xlsm|xls)$/i.test(extname(path));
 
-async function load(path: string, book: ChargeBook, layout: Layout, encoding: string): Promise<Checked & { unit: string }> {
-  if (isWorkbook(path)) return { ...checkCharges((await readWorkbook(read(path))).rows, book, layout), unit: "row" };
+/** Rows from a sheet or an IDoc, and what their line numbers count. */
+async function load(path: string, book: ChargeBook, layout: Layout, encoding: string): Promise<{ rows: readonly RawCharge[]; unit: string }> {
+  if (isWorkbook(path)) return { rows: (await readWorkbook(read(path))).rows, unit: "row" };
   const text = decode(read(path), encoding);
   const xml = /^\ufeff?\s*</.test(text);
   const idocs = xml ? readXml(layout, text, basename(path)) : readFlat(layout, text);
-  return { ...checkCharges(fromIdocs(idocs, book), book, layout), unit: xml ? "charge" : "line" };
+  return { rows: fromIdocs(idocs, book), unit: xml ? "charge" : "line" };
+}
+
+/** Everything billed in earlier files. One that cannot be read stops the run, or a repeat could slip by. */
+async function loadBilled(paths: readonly string[], book: ChargeBook, layout: Layout, encoding: string): Promise<Map<string, string>> {
+  const billed = new Map<string, string>();
+  for (const path of paths) {
+    const file = basename(path);
+    let found: Map<string, string>;
+    try {
+      const json = extname(path).toLowerCase() === ".json";
+      const { rows, unit } = json ? { rows: fromJson(decode(read(path)), file), unit: "charge" } : await load(path, book, layout, encoding);
+      found = billedIn(rows, file, unit);
+    } catch (error) {
+      if (error instanceof InputError && !error.message.startsWith(file)) throw new InputError(`${file}: ${error.message}`);
+      throw error;
+    }
+    for (const [key, place] of found) if (!billed.has(key)) billed.set(key, place);
+  }
+  return billed;
 }
 
 const total = (count: number, word: string): string => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -88,14 +110,15 @@ async function run(args: readonly string[], print: (text: string) => void, compl
   const text = { type: "string" } as const;
   const { values, positionals } = parseArgs({
     args: [...args], allowPositionals: true,
-    options: { layout: text, book: text, partners: text, first: text, encoding: text, out: text, force: { type: "boolean" }, help: { type: "boolean", short: "h" } },
+    options: { layout: text, book: text, partners: text, first: text, encoding: text, out: text, billed: { type: "string", multiple: true }, force: { type: "boolean" }, help: { type: "boolean", short: "h" } },
   });
   const [command, ...rest] = positionals;
   if (values.help || command === undefined) {
     print(USAGE);
     return values.help ? 0 : 2;
   }
-  const { force = false, encoding = "utf-8" } = values;
+  const { force = false, encoding = "utf-8", billed: earlier = [] } = values;
+  if (earlier.length > 0 && !["check", "to-idoc", "from-idoc", "to-json"].includes(command)) throw new UsageError(`${command} does not use --billed`);
   const take = (count: number): string[] => {
     if (rest.length !== count) throw new UsageError(`${command} needs ${total(count, "argument")}; run idocsheet --help`);
     return rest;
@@ -106,8 +129,18 @@ async function run(args: readonly string[], print: (text: string) => void, compl
     return values.layout === "orders05-part" ? builtInLayout("orders05-part") : loadLayout(values.layout);
   };
   const book = (): ChargeBook => loadChargeBook(values.book);
-  const clean = async (path: string): Promise<readonly Charge[] | undefined> => {
-    const { charges, problems, unit } = await load(path, book(), freight, encoding);
+  /** Reads the --billed files, after making sure this run would not overwrite one or compare a file with itself. */
+  const billedBefore = async (path: string, out: string): Promise<Map<string, string>> => {
+    for (const file of earlier) {
+      if (same(file, path)) throw new UsageError(`${path} is both the input and a --billed file`);
+      if (same(file, out)) throw new UsageError(`${out} is a --billed file; give the output another name`);
+    }
+    return loadBilled(earlier, book(), freight, encoding);
+  };
+  const clean = async (path: string, out: string): Promise<readonly Charge[] | undefined> => {
+    const billed = await billedBefore(path, out);
+    const { rows, unit } = await load(path, book(), freight, encoding);
+    const { charges, problems } = checkCharges(rows, book(), freight, { billed });
     if (problems.length > 0) complain(describe(problems, unit));
     if (!hasErrors(problems)) return charges;
     complain("Nothing was written. Fix the problems above first.");
@@ -123,9 +156,10 @@ async function run(args: readonly string[], print: (text: string) => void, compl
     }
     case "check": {
       const [path = ""] = take(1);
-      const filled = await readWorkbook(read(path));
-      const { charges, problems } = checkCharges(filled.rows, book(), freight);
       const out = values.out ?? path.replace(/(\.checked)?\.[^.\\/]*$/, "") + ".checked.xlsx";
+      const billed = await billedBefore(path, out);
+      const filled = await readWorkbook(read(path));
+      const { charges, problems } = checkCharges(filled.rows, book(), freight, { billed });
       save(out, await filled.annotate(problems), path, force);
       if (problems.length > 0) print(describe(problems, "row"));
       print(`${total(filled.rows.length, "row")}: ${charges.length} ready, ${filled.rows.length - charges.length} to fix. Wrote ${out}`);
@@ -135,7 +169,7 @@ async function run(args: readonly string[], print: (text: string) => void, compl
       const [path = "", out = ""] = take(2);
       const firstNumber = Number(values.first ?? "1");
       if (!Number.isSafeInteger(firstNumber) || firstNumber < 1) throw new UsageError("--first must be a whole number above zero");
-      const charges = await clean(path);
+      const charges = await clean(path, out);
       if (!charges) return 1;
       const idocs = toIdocs(freight, charges, { partners: loadPartners(values.partners), createdAt: new Date(), firstNumber });
       save(out, extname(out).toLowerCase() === ".xml" ? writeXml(freight, idocs) : writeFlat(freight, idocs), path, force);
@@ -144,7 +178,7 @@ async function run(args: readonly string[], print: (text: string) => void, compl
     }
     case "from-idoc": {
       const [path = "", out = ""] = take(2);
-      const charges = await clean(path);
+      const charges = await clean(path, out);
       if (!charges) return 1;
       save(out, await makeTemplate(book(), charges, 100), path, force);
       print(`Wrote ${out}: ${total(charges.length, "charge")}`);
@@ -152,7 +186,7 @@ async function run(args: readonly string[], print: (text: string) => void, compl
     }
     case "to-json": {
       const [path = "", out = ""] = take(2);
-      const charges = await clean(path);
+      const charges = await clean(path, out);
       if (!charges) return 1;
       save(out, toJson(charges, basename(path)), path, force);
       print(`Wrote ${out}: ${total(charges.length, "charge")}`);
