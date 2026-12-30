@@ -89,6 +89,7 @@ npm run idocsheet -- --help
 - **The charge segments are invented.** SAP has no standard freight-charge IDoc like this one. `ZFRTCHG01`, `Z1FCSHP` and `Z1FCCHG` would have to be created in SAP, or [the layout file](layouts/freight-charges.json) changed to match segments you already have.
 - **The standard order layout is partial.** [orders05-part.json](layouts/orders05-part.json) has five ORDERS05 segments, for the locator. Their lengths come from a public copy of SAP's data dictionary and vary by release. Use the layout your own system prints in transaction `WE60`.
 - **It has not been opened in Excel itself.** The workbooks were read by a second library, openpyxl, which found the values, locks, lists and colours in place.
+- **A cut-off flat file is not always detectable.** IDocs carry no record count. A file that stops partway through a padded record is refused, but one that stops exactly between two records, or whose trailing spaces were dropped, can look complete. Compare the charge count it prints with the sender's.
 - **Credits are refused**, and US dollars are the only currency in the charge book. Whether a BOL number matches a real shipment is for the receiving system to say.
 - **`find` and `show` read flat IDocs**, not XML.
 

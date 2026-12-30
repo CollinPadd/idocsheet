@@ -97,6 +97,14 @@ export function readRecords(input: string): FlatRecord[] {
     records.push({ line, text: raw, kind, head });
   });
   if (records.length === 0) throw new InputError("the file is empty");
+  // A flat IDoc has no record count, so a transfer that stopped early can look
+  // complete. When every other record is padded to full width and the last one
+  // stops short without a line ending, the file was cut.
+  const full = ({ kind, text: raw }: FlatRecord): boolean => raw.length >= (kind === "control" ? CONTROL_WIDTH : DATA_WIDTH);
+  const last = records.at(-1);
+  if (last && !full(last) && text.endsWith(last.text) && records.length > 1 && records.slice(0, -1).every(full)) {
+    problems.push({ severity: "error", line: last.line, message: "the file stops partway through this record, so later records may be missing; get the whole file again" });
+  }
   if (problems.length > 0) throw new InputError(problems);
   return records;
 }

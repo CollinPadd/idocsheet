@@ -74,6 +74,16 @@ test("reads files with trailing spaces dropped, other line endings and a byte or
   }
 });
 
+test("a file cut off partway through a record is refused, even when the fields that are left look complete", () => {
+  const whole = flat([raw(2), raw(3), raw(4)]);
+  const end = whole.split("\r\n").slice(0, 3).join("\r\n").length;
+  assert.match(refusal(whole.slice(0, end - 100)), /^3: the file stops partway through this record/m);
+  assert.match(refusal(whole.slice(0, end - 1)), /^3: the file stops partway/m);
+  // Not cut: only the final line ending is missing, or every record was trimmed.
+  assert.equal(readFlat(freight, whole.trimEnd().padEnd(whole.length - 2)).length, 1);
+  assert.equal(readFlat(freight, whole.split("\r\n").map((line) => line.trimEnd()).join("\n").trimEnd()).length, 1);
+});
+
 test("works out the parent when a sender leaves SEGNUM and PSGNUM empty", () => {
   const text = flat([raw(2), raw(3), raw(4, { bol: "BOL-2" })]);
   const bare = text.split("\r\n").map((line) => (line.startsWith("Z2") ? line.slice(0, 49) + " ".repeat(14) + line.slice(63) : line)).join("\r\n");
