@@ -1,0 +1,184 @@
+{
+  "basicType": "ORDERS05",
+  "messageType": "ORDERS",
+  "notes": [
+    "Five of the many segments in ORDERS05, enough to show the locator on a standard order. Replace it with the layout your own system prints in transaction WE60.",
+    "Field names and lengths come from a public copy of SAP's data dictionary, not from an SAP system. They are for one release, and other releases differ.",
+    "The hierarchy levels were not confirmed against documentation. Nothing here reads them."
+  ],
+  "sources": [
+    "https://www.sapdatasheet.org/abap/tabl/e1edk01.html",
+    "https://www.sapdatasheet.org/abap/tabl/e1edk02.html",
+    "https://www.sapdatasheet.org/abap/tabl/e1edk05.html",
+    "https://www.sapdatasheet.org/abap/tabl/e1edp01.html",
+    "https://www.sapdatasheet.org/abap/tabl/e1edp05.html"
+  ],
+  "segments": [
+    {
+      "name": "E1EDK01",
+      "level": 1,
+      "label": [
+        "BELNR"
+      ],
+      "description": "Order header",
+      "fields": [
+        { "name": "ACTION", "length": 3 },
+        { "name": "KZABS", "length": 1 },
+        { "name": "CURCY", "length": 3, "description": "Currency" },
+        { "name": "HWAER", "length": 3 },
+        { "name": "WKURS", "length": 12 },
+        { "name": "ZTERM", "length": 17, "description": "Payment terms" },
+        { "name": "KUNDEUINR", "length": 20 },
+        { "name": "EIGENUINR", "length": 20 },
+        { "name": "BSART", "length": 4 },
+        { "name": "BELNR", "length": 35, "description": "Document number" },
+        { "name": "NTGEW", "length": 18 },
+        { "name": "BRGEW", "length": 18 },
+        { "name": "GEWEI", "length": 3 },
+        { "name": "FKART_RL", "length": 4 },
+        { "name": "ABLAD", "length": 25 },
+        { "name": "BSTZD", "length": 4 },
+        { "name": "VSART", "length": 2 },
+        { "name": "VSART_BEZ", "length": 20 },
+        { "name": "RECIPNT_NO", "length": 10 },
+        { "name": "KZAZU", "length": 1 },
+        { "name": "AUTLF", "length": 1 },
+        { "name": "AUGRU", "length": 3 },
+        { "name": "AUGRU_BEZ", "length": 40 },
+        { "name": "ABRVW", "length": 3 },
+        { "name": "ABRVW_BEZ", "length": 20 },
+        { "name": "FKTYP", "length": 1 },
+        { "name": "LIFSK", "length": 2 },
+        { "name": "LIFSK_BEZ", "length": 20 },
+        { "name": "EMPST", "length": 25 },
+        { "name": "ABTNR", "length": 4 },
+        { "name": "DELCO", "length": 3 },
+        { "name": "WKURS_M", "length": 12 }
+      ]
+    },
+    {
+      "name": "E1EDK02",
+      "level": 1,
+      "label": [
+        "QUALF",
+        "BELNR"
+      ],
+      "description": "Reference numbers",
+      "fields": [
+        { "name": "QUALF", "length": 3, "description": "Which reference this is" },
+        { "name": "BELNR", "length": 35, "description": "Reference number" },
+        { "name": "POSNR", "length": 6 },
+        { "name": "DATUM", "length": 8 },
+        { "name": "UZEIT", "length": 6 }
+      ]
+    },
+    {
+      "name": "E1EDK05",
+      "level": 1,
+      "label": [
+        "KSCHL"
+      ],
+      "description": "Charges on the whole order",
+      "fields": [
+        { "name": "ALCKZ", "length": 3, "description": "Surcharge or discount" },
+        { "name": "KSCHL", "length": 4, "description": "Condition type: which charge it is" },
+        { "name": "KOTXT", "length": 80, "description": "Condition text" },
+        { "name": "BETRG", "length": 18, "description": "Amount" },
+        { "name": "KPERC", "length": 8, "description": "Percentage" },
+        { "name": "KRATE", "length": 15, "description": "Rate per unit" },
+        { "name": "UPRBS", "length": 9 },
+        { "name": "MEAUN", "length": 3 },
+        { "name": "KOBTR", "length": 18 },
+        { "name": "MWSKZ", "length": 7 },
+        { "name": "MSATZ", "length": 17 },
+        { "name": "KOEIN", "length": 3 }
+      ]
+    },
+    {
+      "name": "E1EDP01",
+      "level": 1,
+      "label": [
+        "POSEX"
+      ],
+      "description": "Order item",
+      "fields": [
+        { "name": "POSEX", "length": 6, "description": "Item number" },
+        { "name": "ACTION", "length": 3 },
+        { "name": "PSTYP", "length": 1 },
+        { "name": "KZABS", "length": 1 },
+        { "name": "MENGE", "length": 15, "description": "Quantity" },
+        { "name": "MENEE", "length": 3 },
+        { "name": "BMNG2", "length": 15 },
+        { "name": "PMENE", "length": 3 },
+        { "name": "ABFTZ", "length": 7 },
+        { "name": "VPREI", "length": 15, "description": "Net price" },
+        { "name": "PEINH", "length": 9 },
+        { "name": "NETWR", "length": 18 },
+        { "name": "ANETW", "length": 18 },
+        { "name": "SKFBP", "length": 18 },
+        { "name": "NTGEW", "length": 18 },
+        { "name": "GEWEI", "length": 3 },
+        { "name": "EINKZ", "length": 1 },
+        { "name": "CURCY", "length": 3 },
+        { "name": "PREIS", "length": 18 },
+        { "name": "MATKL", "length": 9 },
+        { "name": "UEPOS", "length": 6 },
+        { "name": "GRKOR", "length": 3 },
+        { "name": "EVERS", "length": 7 },
+        { "name": "BPUMN", "length": 6 },
+        { "name": "BPUMZ", "length": 6 },
+        { "name": "ABGRU", "length": 2 },
+        { "name": "ABGRT", "length": 40 },
+        { "name": "ANTLF", "length": 1 },
+        { "name": "FIXMG", "length": 1 },
+        { "name": "KZAZU", "length": 1 },
+        { "name": "BRGEW", "length": 18 },
+        { "name": "PSTYV", "length": 4 },
+        { "name": "EMPST", "length": 25 },
+        { "name": "ABTNR", "length": 4 },
+        { "name": "ABRVW", "length": 3 },
+        { "name": "WERKS", "length": 4 },
+        { "name": "LPRIO", "length": 2 },
+        { "name": "LPRIO_BEZ", "length": 20 },
+        { "name": "ROUTE", "length": 6 },
+        { "name": "ROUTE_BEZ", "length": 40 },
+        { "name": "LGORT", "length": 4 },
+        { "name": "VSTEL", "length": 4 },
+        { "name": "DELCO", "length": 3 },
+        { "name": "MATNR", "length": 35, "description": "Material" },
+        { "name": "VALTG", "length": 2 },
+        { "name": "HIPOS", "length": 6 },
+        { "name": "HIEVW", "length": 1 },
+        { "name": "POSGUID", "length": 22 }
+      ],
+      "children": [
+        {
+          "name": "E1EDP05",
+          "level": 2,
+          "label": [
+            "KSCHL"
+          ],
+          "description": "Charges on one item",
+          "fields": [
+            { "name": "ALCKZ", "length": 3, "description": "Surcharge or discount" },
+            { "name": "KSCHL", "length": 4, "description": "Condition type: which charge it is" },
+            { "name": "KOTXT", "length": 80, "description": "Condition text" },
+            { "name": "BETRG", "length": 18, "description": "Amount" },
+            { "name": "KPERC", "length": 8, "description": "Percentage" },
+            { "name": "KRATE", "length": 15, "description": "Rate per unit" },
+            { "name": "UPRBS", "length": 9 },
+            { "name": "MEAUN", "length": 3 },
+            { "name": "KOBTR", "length": 18 },
+            { "name": "MENGE", "length": 15 },
+            { "name": "PREIS", "length": 15 },
+            { "name": "MWSKZ", "length": 7 },
+            { "name": "MSATZ", "length": 17 },
+            { "name": "KOEIN", "length": 3 },
+            { "name": "CURTP", "length": 2 },
+            { "name": "KOBAS", "length": 18 }
+          ]
+        }
+      ]
+    }
+  ]
+}

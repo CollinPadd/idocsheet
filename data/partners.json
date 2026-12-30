@@ -1,0 +1,9 @@
+{
+  "MANDT": "100",
+  "SNDPOR": "OFFICE",
+  "SNDPRT": "LS",
+  "SNDPRN": "OFFICE",
+  "RCVPOR": "SAPDEV",
+  "RCVPRT": "LS",
+  "RCVPRN": "DEVCLNT100"
+}

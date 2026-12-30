@@ -1,0 +1,29 @@
+{
+  "name": "idocsheet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turns an Excel sheet of carrier charges into SAP IDocs and back, checks the sheet first, and finds any field in a flat IDoc by name instead of by counting columns.",
+  "keywords": ["sap", "idoc", "excel", "xlsx", "edi", "freight", "logistics", "accessorial", "typescript"],
+  "license": "Apache-2.0",
+  "author": "Collin",
+  "repository": { "type": "git", "url": "git+https://github.com/CollinPadd/idocsheet.git" },
+  "type": "module",
+  "bin": { "idocsheet": "dist/cli.js" },
+  "files": ["dist", "layouts", "data"],
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.ts\"",
+    "idocsheet": "node src/cli.ts",
+    "example": "node examples/run.ts"
+  },
+  "dependencies": {
+    "caretparse": "file:vendor/caretparse-0.1.0.tgz",
+    "hucre": "1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

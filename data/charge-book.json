@@ -1,0 +1,24 @@
+{
+  "sites": ["FID-01", "GUE-01", "LOP-01", "ORC-01", "ORC-02", "SHW-01", "SJI-01"],
+  "currencies": ["USD"],
+  "codes": [
+    { "code": "AC-DETENTION", "unit": "hour", "description": "Truck held at a dock beyond free time", "aliases": ["DET", "DETENTION", "DETENTION - DELIVERY", "DETENTION - PICKUP", "DRIVER DETENTION"] },
+    { "code": "AC-FERRY-WAIT", "unit": "hour", "description": "Truck and driver waiting for a sailing", "aliases": ["FERRY WAIT", "WAIT FERRY", "FWT"] },
+    { "code": "AC-OVERSIZE", "unit": "sailing", "description": "Load takes more than one vehicle space", "aliases": ["OVERSIZE", "OVERLENGTH", "OVR"] },
+    { "code": "AC-RESERVATION", "unit": "flat", "description": "Ferry reservation change or no-show", "aliases": ["RESERVATION CHANGE", "NO SHOW"] },
+    { "code": "AC-SAILING-CANCEL", "unit": "flat", "description": "Sailing cancelled, load moved to a later one", "aliases": ["SAILING CANCELLED", "CANCELLED SAILING"] },
+    { "code": "AC-SAILING-MISS", "unit": "flat", "description": "Sailing missed, load held for the next", "aliases": ["MISSED SAILING"] },
+    { "code": "AC-TIDAL-WINDOW", "unit": "hour", "description": "Standby outside a workable tide", "aliases": ["TIDE STANDBY", "TIDAL STANDBY"] },
+    { "code": "LH-CHARTER", "unit": "sailing", "description": "Chartered landing craft, one run", "aliases": ["CHARTER"] },
+    { "code": "LH-DRAY", "unit": "pallet", "description": "Mainland drayage", "aliases": ["DRAYAGE", "CARTAGE"] },
+    { "code": "LH-GUEMES", "unit": "sailing", "description": "Guemes Island ferry, one crossing", "aliases": ["GUEMES FERRY"] },
+    { "code": "LH-WSF-DROP", "unit": "sailing", "description": "State ferry, trailer without driver", "aliases": ["DROP TRAILER FERRY"] },
+    { "code": "LH-WSF-INTER", "unit": "sailing", "description": "State ferry between islands", "aliases": ["INTERISLAND FERRY"] },
+    { "code": "LH-WSF-TRAILER", "unit": "sailing", "description": "State ferry, trailer with driver", "aliases": ["TRAILER FERRY"] },
+    { "code": "ST-STAGING-HOLD", "unit": "hour", "description": "Staging lane held for a sailing", "aliases": ["STAGING HOLD"] }
+  ],
+  "carriers": [
+    { "carrier": "PUFFIN FREIGHT", "aliases": [{ "written": "D01", "code": "AC-DETENTION" }, { "written": "W10", "code": "AC-FERRY-WAIT" }] },
+    { "carrier": "KELP CARTAGE", "aliases": [{ "written": "D01", "code": "LH-DRAY" }] }
+  ]
+}

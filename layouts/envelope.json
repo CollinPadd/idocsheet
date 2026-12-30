@@ -1,0 +1,60 @@
+{
+  "sources": [
+    "https://www.sapdatasheet.org/abap/tabl/edi_dc40.html",
+    "https://www.sapdatasheet.org/abap/tabl/edi_dd40.html",
+    "https://cdn.nsoftware.com/help/BI2/xamarin/Type_IDocControlRecord.htm"
+  ],
+  "control": {
+    "name": "EDI_DC40",
+    "fields": [
+      { "name": "TABNAM", "length": 10, "description": "Always EDI_DC40" },
+      { "name": "MANDT", "length": 3, "description": "SAP client" },
+      { "name": "DOCNUM", "length": 16, "description": "IDoc number" },
+      { "name": "DOCREL", "length": 4, "description": "SAP release" },
+      { "name": "STATUS", "length": 2, "description": "IDoc status" },
+      { "name": "DIRECT", "length": 1, "description": "1 leaves SAP, 2 enters SAP" },
+      { "name": "OUTMOD", "length": 1 },
+      { "name": "EXPRSS", "length": 1 },
+      { "name": "TEST", "length": 1, "description": "Test flag" },
+      { "name": "IDOCTYP", "length": 30, "description": "Basic type (the layout)" },
+      { "name": "CIMTYP", "length": 30, "description": "Extension" },
+      { "name": "MESTYP", "length": 30, "description": "Message type (the meaning)" },
+      { "name": "MESCOD", "length": 3 },
+      { "name": "MESFCT", "length": 3 },
+      { "name": "STD", "length": 1 },
+      { "name": "STDVRS", "length": 6 },
+      { "name": "STDMES", "length": 6 },
+      { "name": "SNDPOR", "length": 10, "description": "Sender port" },
+      { "name": "SNDPRT", "length": 2, "description": "Sender partner type" },
+      { "name": "SNDPFC", "length": 2 },
+      { "name": "SNDPRN", "length": 10, "description": "Sender partner number" },
+      { "name": "SNDSAD", "length": 21 },
+      { "name": "SNDLAD", "length": 70 },
+      { "name": "RCVPOR", "length": 10, "description": "Receiver port" },
+      { "name": "RCVPRT", "length": 2, "description": "Receiver partner type" },
+      { "name": "RCVPFC", "length": 2 },
+      { "name": "RCVPRN", "length": 10, "description": "Receiver partner number" },
+      { "name": "RCVSAD", "length": 21 },
+      { "name": "RCVLAD", "length": 70 },
+      { "name": "CREDAT", "length": 8, "description": "Creation date" },
+      { "name": "CRETIM", "length": 6, "description": "Creation time" },
+      { "name": "REFINT", "length": 14 },
+      { "name": "REFGRP", "length": 14 },
+      { "name": "REFMES", "length": 14 },
+      { "name": "ARCKEY", "length": 70 },
+      { "name": "SERIAL", "length": 20 }
+    ]
+  },
+  "data": {
+    "name": "EDI_DD40",
+    "fields": [
+      { "name": "SEGNAM", "length": 30, "description": "Segment name" },
+      { "name": "MANDT", "length": 3, "description": "SAP client" },
+      { "name": "DOCNUM", "length": 16, "description": "IDoc number" },
+      { "name": "SEGNUM", "length": 6, "description": "Number of this segment" },
+      { "name": "PSGNUM", "length": 6, "description": "Number of the parent segment" },
+      { "name": "HLEVEL", "length": 2, "description": "Hierarchy level" },
+      { "name": "SDATA", "length": 1000, "description": "The segment's own fields" }
+    ]
+  }
+}

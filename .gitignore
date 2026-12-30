@@ -1,0 +1,4 @@
+node_modules/
+dist/
+*.checked.xlsx
+!examples/*.checked.xlsx

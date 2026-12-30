@@ -1,0 +1,48 @@
+{
+  "basicType": "ZFRTCHG01",
+  "messageType": "ZFRTCHG",
+  "notes": [
+    "INVENTED for this project. SAP has no such IDoc type. A real system needs the Z segments created in WE31 and the type in WE30, or this file changed to match the ones it already has."
+  ],
+  "sources": [],
+  "segments": [
+    {
+      "name": "Z1FCSHP",
+      "external": "Z2FCSHP000",
+      "level": 2,
+      "label": [
+        "BOLNR",
+        "SITE"
+      ],
+      "description": "One shipment",
+      "fields": [
+        { "name": "SITE", "length": 10, "description": "Ship-from site" },
+        { "name": "BOLNR", "length": 35, "description": "Bill of lading number" },
+        { "name": "CARRIER", "length": 20, "description": "Carrier" }
+      ],
+      "children": [
+        {
+          "name": "Z1FCCHG",
+          "external": "Z2FCCHG000",
+          "level": 3,
+          "label": [
+            "CHGREF",
+            "CHGCODE"
+          ],
+          "description": "One charge on the shipment",
+          "fields": [
+            { "name": "CHGREF", "length": 35, "description": "The carrier's own reference" },
+            { "name": "CHGCODE", "length": 20, "description": "Standard charge code" },
+            { "name": "CARCODE", "length": 40, "description": "The code as the carrier wrote it" },
+            { "name": "CHGQTY", "length": 15, "description": "Quantity" },
+            { "name": "CHGRATE", "length": 15, "description": "Rate" },
+            { "name": "CHGAMT", "length": 18, "description": "Amount billed" },
+            { "name": "CURCY", "length": 5, "description": "Currency" },
+            { "name": "INCDT", "length": 8, "description": "Date incurred, YYYYMMDD" },
+            { "name": "CHGTXT", "length": 70, "description": "Note" }
+          ]
+        }
+      ]
+    }
+  ]
+}
