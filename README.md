@@ -1,6 +1,8 @@
 # idocsheet
 
-**The office fills in an Excel sheet of carrier charges. idocsheet checks it, says what is wrong in plain words, and turns it into an SAP IDoc. It also goes the other way, and finds any field in a flat IDoc by name.**
+IDocs are such an antiquated way to add accessorials. I've done them end to end and never understood why we did it that way. In practice it was hard finding the exact location a charge was stored in, and manually referencing the right block. Anyone in the office knows how to use Excel, so this takes a sheet and makes the IDoc, and goes back the other way.
+
+It checks the sheet first and says what is wrong in plain words. It can also find any field in a flat IDoc by name.
 
 IDocs are the text files SAP systems use to swap orders, shipments and charges. The flat kind has no field names in it: a detention charge is simply the 18 characters that start at column 151 of some line, and what it belongs to depends on a number elsewhere in that line. People still count columns by hand to find them.
 
